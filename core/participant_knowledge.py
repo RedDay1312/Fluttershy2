@@ -15,7 +15,7 @@ class KnowledgeBase:
     """Читает личность, профили людей и воспоминания из каталога data."""
 
     def __init__(self, data_dir: Path | str | None = None) -> None:
-        project_root = Path(__file__).resolve().parents[2]
+        project_root = Path(__file__).resolve().parents[1]
         self.data_dir = Path(data_dir) if data_dir is not None else project_root / "data"
 
     def build_context(self, sender_id: int | None, user_text: str) -> str:
