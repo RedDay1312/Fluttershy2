@@ -1,0 +1,19 @@
+{
+  "people": {
+    "example_member": {
+      "name": "Имя участника",
+      "aliases": [
+        "никнейм"
+      ],
+      "vk_id": 0,
+      "personality": "Краткое описание манеры общения.",
+      "relationship_with_fluttershy": "Отношение персонажа к участнику.",
+      "interests": [
+        "интерес 1"
+      ],
+      "known_facts": [
+        "Подтверждённый факт."
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "memories": [
+    {
+      "people_ids": [
+        "example_member"
+      ],
+      "keywords": [
+        "ключевое слово"
+      ],
+      "content": "Подтверждённое событие или факт.",
+      "global": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+vkbottle==4.11.0
+# Compatible generated response schema for VKBottle 4.11.0.
+vkbottle-types==5.199.99.22
+pymorphy3==2.0.2
+pymorphy3-dicts-ru
+dateparser==1.5.1
+num2words==0.5.14
+emoji==2.16.0
+cachetools==8.0.5
+httpx==0.29.0
+holidays==0.111

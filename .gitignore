@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/*.db
+data/*.db-*
+
+# Локальные профили участников и воспоминания не публикуются
+data/people.json
+data/memories.json
+data/*.sqlite3
+data/*.sqlite3-*
