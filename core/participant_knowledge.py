@@ -8,7 +8,7 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-MAX_KNOWLEDGE_CONTEXT_CHARS = 6000
+MAX_KNOWLEDGE_CONTEXT_CHARS = 3500
 
 
 class KnowledgeBase:
@@ -95,12 +95,8 @@ class KnowledgeBase:
                 + "\n- ".join(item for item in relevant_memories if item)
             )
 
-        # Relevant participant profiles and memories must come first. The personality
-        # file is intentionally long and used to consume the entire context limit,
-        # silently removing the very profiles the model needs to identify people.
-        personality = self._read_personality()
-        if personality:
-            sections.append("ЛИЧНОСТЬ ПЕРСОНАЖА:\n" + personality)
+        # Личность уже задана единственным SYSTEM_PROMPT в ollama_client.
+        # Не загружаем personality.md повторно: дубль перегружает контекст модели.
 
         context = "\n\n".join(section for section in sections if section.strip())
         if len(context) > MAX_KNOWLEDGE_CONTEXT_CHARS:
@@ -112,16 +108,6 @@ class KnowledgeBase:
                 "если информации нет или она неоднозначна, уточни или честно скажи, что не знаешь."
             )
         return context
-
-    def _read_personality(self) -> str:
-        path = self.data_dir / "personality.md"
-        try:
-            return path.read_text(encoding="utf-8").strip()
-        except FileNotFoundError:
-            logger.warning("Файл личности не найден: %s", path)
-        except OSError:
-            logger.exception("Не удалось прочитать файл личности: %s", path)
-        return ""
 
     def _read_json(self, filename: str, fallback: dict[str, Any]) -> dict[str, Any]:
         path = self.data_dir / filename
