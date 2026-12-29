@@ -188,8 +188,8 @@ def _remove_generic_tail_question(answer: str) -> str:
 
 
 _PROMPT_LEAK_PATTERNS = (
-    re.compile(r"(?i)\\b(system prompt|system_prompt|developer message)\\b"),
-    re.compile(r"(?i)\\b(КТО ТЫ|ТВОЯ ИСТОРИЯ И ОСОБЕННОСТИ|КАК ТЫ РАЗГОВАРИВАЕШЬ|РОЛЕВОЙ КОНТЕКСТ)\\s*:"),
+    re.compile(r"(?i)\b(system prompt|system_prompt|developer message)\b"),
+    re.compile(r"(?i)\b(КТО ТЫ|ТВОЯ ИСТОРИЯ И ОСОБЕННОСТИ|КАК ТЫ РАЗГОВАРИВАЕШЬ|РОЛЕВОЙ КОНТЕКСТ)\s*:"),
     re.compile(r"(?i)ПРИОРИТЕТЫ ПРИ ФОРМИРОВАНИИ КАЖДОГО ОТВЕТА"),
 )
 _ALLOWED_LATIN_WORDS = {
@@ -201,11 +201,11 @@ _ALLOWED_LATIN_WORDS = {
 def _is_corrupted_reply(answer: str) -> bool:
     """Reject obvious prompt dumps, role labels and mixed-script model gibberish."""
     value = str(answer or "").strip()
-    if not value or "\\ufffd" in value:
+    if not value or "\ufffd" in value:
         return True
     if any(pattern.search(value) for pattern in _PROMPT_LEAK_PATTERNS):
         return True
-    if re.match(r"(?i)^(assistant|user|system|флаттершай)\\s*:", value):
+    if re.match(r"(?i)^(assistant|user|system|флаттершай)\s*:", value):
         return True
     if re.search(r"[А-Яа-яЁё]", value):
         latin_words = re.findall(r"(?<![A-Za-z])[A-Za-z]+(?![A-Za-z])", value)
