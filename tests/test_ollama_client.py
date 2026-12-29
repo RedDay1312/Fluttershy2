@@ -47,6 +47,41 @@ class OllamaClientTests(unittest.TestCase):
         self.assertIn("ПОДТВЕРЖДЁННЫЕ ВОСПОМИНАНИЯ", context)
         self.assertIn("кошек", context)
 
+
+    def test_corrupted_mixed_language_reply_is_rejected(self):
+        self.assertTrue(ollama_client._is_corrupted_reply("О, это z supepo! В лесу всегда много нового."))
+        self.assertTrue(ollama_client._is_corrupted_reply("КАК ТЫ РАЗГОВАРИВАЕШЬ: отвечай мягко"))
+        self.assertFalse(ollama_client._is_corrupted_reply("О, Дискорд опять что-то задумал."))
+
+    @patch.object(ollama_client, "OLLAMA_ENABLED", True)
+    @patch.object(ollama_client.httpx, "post")
+    def test_retries_corrupted_generation_with_clean_prompt(self, post):
+        bad = Mock()
+        bad.json.return_value = {"message": {"content": "О, это z supepo!"}}
+        good = Mock()
+        good.json.return_value = {"message": {"content": "В лесу сегодня было тихо, и зверята наконец выспались."}}
+        post.side_effect = [bad, good]
+
+        result = ollama_client.generate_ollama_response(text="Как дела в лесу?")
+
+        self.assertEqual(result, "В лесу сегодня было тихо, и зверята наконец выспались.")
+        self.assertEqual(post.call_count, 2)
+        messages = post.call_args_list[0].kwargs["json"]["messages"]
+        self.assertEqual([item["role"] for item in messages], ["system", "user"])
+        self.assertIn("<CURRENT_MESSAGE>", messages[-1]["content"])
+
+    @patch.object(ollama_client, "OLLAMA_ENABLED", True)
+    @patch.object(ollama_client.httpx, "post")
+    def test_rejects_corrupted_reply_after_retry(self, post):
+        bad1 = Mock()
+        bad1.json.return_value = {"message": {"content": "О, это z supepo!"}}
+        bad2 = Mock()
+        bad2.json.return_value = {"message": {"content": "Ответ: x qwerty blah"}}
+        post.side_effect = [bad1, bad2]
+
+        self.assertIsNone(ollama_client.generate_ollama_response(text="Привет"))
+        self.assertEqual(post.call_count, 2)
+
     def test_character_reference_uses_pony_context_and_followups(self):
         history = [
             {"name": "Алекс", "text": "Мне нравится Рэйнбоу Дэш", "is_bot": False},
